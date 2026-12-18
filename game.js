@@ -632,7 +632,7 @@ async function showEnd(win) {
   await info(win ? '🏆 ZWYCIĘSTWO!' : '☠️ PORAŻKA',
     `<div class="big">${win ? '👑' : '🏚️'}</div><p class="center">${win ? 'Zdobyłeś Mrokowice! Krainy są wolne od nieumarłych.' : 'Twoje królestwo upadło.'}</p>
      <p class="center muted">${dateStr()} · Bitwy: ${S.stats.battles}, wygrane: ${S.stats.won}</p>`, 'Nowa gra');
-  localStorage.removeItem(SAVE_KEY);
+  clearSave();
   showMenu();
 }
 
@@ -1281,6 +1281,7 @@ function openTown(t) {
 
 /* ================= ZAPIS / ODCZYT ================= */
 function save() { if (!S) return; try { localStorage.setItem(SAVE_KEY, JSON.stringify(S)); } catch (e) { console.warn('Zapis nieudany', e); } }
+function clearSave() { try { localStorage.removeItem(SAVE_KEY); } catch (e) { } }
 function loadSave() { try { const s = localStorage.getItem(SAVE_KEY); if (!s) return null; const o = JSON.parse(s); if (o && o.ver === 1 && o.tiles && !o.result) return o; } catch (e) { } return null; }
 function startGame(state) {
   S = state; rebuildIndex(); buildTerrain(); revealAll();
@@ -1326,7 +1327,7 @@ function showMenu() {
   if (sv) $('#mCont').onclick = () => startGame(sv);
   $('#mNew').onclick = async () => {
     if (sv && !(await ask('Nowa gra', 'Rozpocząć nową grę? Obecny zapis zostanie usunięty.', 'Tak, od zera', 'Anuluj'))) return;
-    localStorage.removeItem(SAVE_KEY);
+    clearSave();
     startGame(genWorld((Math.random() * 2 ** 31) | 0, menuDiff));
     info('⚔️ Witaj, władco!', `<p>Jesteś panem zamku <b>Złotogród</b> 🏰. Na południowym wschodzie nekromanta <b>Mortis</b> 🦹 gromadzi armię nieumarłych w <b>Mrokowicach</b> 🏯.</p><p>Rozbuduj zamek, zbieraj surowce, werbuj wojsko i zdobądź twierdzę wroga!</p><div class="note">Wskazówka: dotknij swojego zamku, aby budować i rekrutować. Na początek zbuduj Wieżę łuczników.</div>`, 'Do dzieła!');
   };
@@ -1343,7 +1344,7 @@ async function openMenu() {
   if (v === 'exp') exportSave();
   if (v === 'help') info('❓ Jak grać', HELP);
   if (v === 'main') { save(); showMenu(); }
-  if (v === 'new' && await ask('Nowa gra', 'Usunąć bieżący zapis i zacząć od zera?', 'Usuń i zacznij', 'Anuluj')) { localStorage.removeItem(SAVE_KEY); showMenu(); }
+  if (v === 'new' && await ask('Nowa gra', 'Usunąć bieżący zapis i zacząć od zera?', 'Usuń i zacznij', 'Anuluj')) { clearSave(); showMenu(); }
 }
 
 /* ================= WEJŚCIE ================= */
@@ -1385,4 +1386,4 @@ showMenu();
 requestAnimationFrame(loop);
 
 // eksport dla testów
-window.__game = { aiPickTarget, battle, openTown, playerTown, get S() { return S; }, genWorld, battleHeadless, startGame, endTurn, onTileTap, get B() { return B; } };
+
